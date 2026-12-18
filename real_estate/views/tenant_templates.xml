@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Search Results Template -->
+    <template id="tenant_search_results" name="Tenant Search Results">
+        <t t-call="website.layout">
+            <t t-set="head_title">Tenant Availability Search</t>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="mb-4">Tenant Availability Search</h1>
+                    <div class="row">
+                        <t t-foreach="results" t-as="res">
+                            <div class="col-md-4 mb-4">
+                                <div t-attf-class="card h-100 #{'border-success' if res['active'] else 'border-danger'}">
+                                    <div class="card-body">
+                                        <h5 class="card-title" t-field="res['tenant'].name"/>
+                                        <p class="card-text">
+                                            <strong>Property Type:</strong> <span t-field="res['tenant'].property_type"/><br/>
+                                            <strong>Paid Amount:</strong> <span t-field="res['tenant'].paid_amount" t-options="{'widget': 'monetary', 'display_currency': res['tenant'].env.company.currency_id}"/><br/>
+                                            <strong>Status:</strong>
+                                            <span t-if="res['active']" class="badge bg-success">Active Lease</span>
+                                            <span t-else="" class="badge bg-danger">No Active Lease</span>
+                                        </p>
+                                    </div>
+                                    <div class="card-footer">
+                                        <small class="text-muted">Leases: <t t-esc="res['tenant'].leases_count"/> | City: <t t-esc="res['tenant'].city or 'N/A'"/></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-if="not results" class="alert alert-info">
+                        No tenants found.
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Listing Page Template -->
+    <template id="tenant_listing_page" name="Tenant Listings">
+        <t t-call="website.layout">
+            <t t-set="head_title">Available Tenants</t>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="text-center mb-4">Available Tenants</h1>
+
+                    <!-- Search Filters -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <form method="get" action="/tenants" class="row g-3">
+
+                                <!-- Property Type -->
+                                <div class="col-md-3">
+                                    <label>Property Type</label>
+                                    <select name="property_type" class="form-select">
+                                        <option value="">All Types</option>
+                                        <t t-foreach="property_types" t-as="ptype">
+                                            <option t-att-value="ptype['id']"
+                                                    t-att-selected="'selected' if search_filters.get('property_type') == str(ptype['id']) else None">
+                                                <t t-esc="ptype['name']"/>
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+
+                                <!-- Name -->
+                                <div class="col-md-3">
+                                    <label>Name</label>
+                                    <input type="text" name="name" class="form-control"
+                                           t-att-value="search_filters.get('name', '')"/>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="col-md-3">
+                                    <label>Email</label>
+                                    <input type="text" name="email" class="form-control"
+                                           t-att-value="search_filters.get('email', '')"/>
+                                </div>
+
+                                <!-- City -->
+                                <div class="col-md-3">
+                                    <label>City</label>
+                                    <input type="text" name="city" class="form-control"
+                                           t-att-value="search_filters.get('city', '')"/>
+                                </div>
+
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Search</button>
+                                    <a href="/tenants" class="btn btn-secondary">Clear</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Tenant Grid -->
+                    <div class="row">
+                        <t t-if="not tenants">
+                            <div class="col-12 text-center">
+                                <p class="text-muted">No tenants found matching your criteria.</p>
+                            </div>
+                        </t>
+
+                        <t t-foreach="tenants" t-as="tenant">
+                            <div class="col-md-4 mb-4">
+                                <div class="card h-100 tenant-card">
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                                         style="height: 200px;">
+                                        <i class="fa fa-user fa-4x text-muted"/>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <t t-esc="tenant.name"/>
+                                        </h5>
+                                        <p class="card-text">
+                                            <strong>Property Type:</strong> <span t-field="tenant.property_type"/><br/>
+                                            <strong>Email:</strong> <t t-esc="tenant.email or 'N/A'"/><br/>
+                                            <strong>City:</strong> <t t-esc="tenant.city or 'N/A'"/>
+                                        </p>
+                                        <h4 class="text-primary">
+                                            $<t t-esc="'{:,.0f}'.format(tenant.paid_amount)"/>
+                                        </h4>
+                                    </div>
+                                    <div class="card-footer">
+                                        <a t-attf-href="/tenant/#{tenant.id}"
+                                           class="btn btn-primary w-100">View Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Detail Page Template -->
+    <template id="tenant_detail_page" name="Tenant Details">
+        <t t-call="website.layout">
+            <t t-set="head_title" t-value="tenant.name"/>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+
+                    <!-- Back Button -->
+                    <a href="/tenants" class="btn btn-link mb-3">
+                        <i class="fa fa-arrow-left"/> Back to Listings
+                    </a>
+
+                    <div class="row">
+                        <!-- Left Column: Details -->
+                        <div class="col-lg-8">
+                            <!-- Tenant Info -->
+                            <h1><t t-esc="tenant.name"/></h1>
+
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h4>Tenant Details</h4>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Property Type:</strong> <span t-field="tenant.property_type"/></p>
+                                            <p><strong>Email:</strong> <t t-esc="tenant.email or 'N/A'"/></p>
+                                            <p><strong>Phone:</strong> <t t-esc="tenant.phone or 'N/A'"/></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>City:</strong> <t t-esc="tenant.city or 'N/A'"/></p>
+                                            <p><strong>Date Joined:</strong> <span t-field="tenant.date_joined"/></p>
+                                            <p><strong>Leases Count:</strong> <t t-esc="tenant.leases_count"/></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <t t-if="tenant.notes">
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <h4>Notes</h4>
+                                        <p t-field="tenant.notes"/>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <!-- Similar Tenants -->
+                            <t t-if="similar_tenants">
+                                <h4 class="mt-5 mb-3">Similar Tenants</h4>
+                                <div class="row">
+                                    <t t-foreach="similar_tenants" t-as="similar">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h6><t t-esc="similar.name"/></h6>
+                                                    <p class="text-primary mb-2">
+                                                        $<t t-esc="'{:,.0f}'.format(similar.paid_amount)"/>
+                                                    </p>
+                                                    <a t-attf-href="/tenant/#{similar.id}"
+                                                       class="btn btn-sm btn-outline-primary">View</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Right Column: Contact Form -->
+                        <div class="col-lg-4">
+                            <div class="card sticky-top" style="top: 20px;">
+                                <div class="card-body">
+                                    <h3 class="text-primary mb-3">
+                                        $<t t-esc="'{:,.0f}'.format(tenant.paid_amount)"/>
+                                    </h3>
+
+                                    <h5 class="mb-3">Request Contact</h5>
+                                    <form id="tenantContactForm">
+                                        <input type="hidden" name="tenant_id" t-att-value="tenant.id"/>
+
+                                        <div class="mb-3">
+                                            <input type="text" name="name" class="form-control"
+                                                   placeholder="Your Name*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="email" name="email" class="form-control"
+                                                   placeholder="Email*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="tel" name="phone" class="form-control"
+                                                   placeholder="Phone*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="date" name="preferred_date" class="form-control"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <textarea name="message" class="form-control" rows="3"
+                                                      placeholder="Message"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            Submit Request
+                                        </button>
+                                    </form>
+
+                                    <div id="formMessage" class="mt-3 d-none"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+      <!-- Wizard View -->
+    <record id="view_payment_wizard_form" model="ir.ui.view">
+        <field name="name">lease.payment_wizard.form</field>
+        <field name="model">lease.payment_wizard</field>
+        <field name="arch" type="xml">
+            <form string="Payment">
+                   <group>
+                        <group>
+                            <field name="lease_id"/>
+                            <field name="due_date"/>
+                            <field name="amount"/>
+                        </group>
+                        <group>
+                            <field name="payment_date"/>
+                            <field name="payment_method_id"/>
+                        </group>
+                    </group>
+                <footer>
+                    <button name="action_submit_payment" string="Submit Payment" type="object" class="oe_highlight"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lease_payment_wizard" model="ir.actions.act_window">
+        <field name="name">Lease Payment</field>
+        <field name="res_model">lease.payment_wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+
+</odoo>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Property List View (Tree) -->
+    <record id="view_property_tree" model="ir.ui.view">
+        <field name="name">real_estate.property.tree</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+
+            <tree string="Properties" decoration-info="property_type == 'apartment'" decoration-danger="property_type == 'villa'">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="price"/>
+                <field name="bedrooms"/>
+                <field name="available"/>
+                <field name="square_feet"/>
+                <field name="property_type"/>
+                <field name="agent_id"/>
+                <field name="monthly_revenue"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Property Action (Links views together) -->
+    <record id="action_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">real_estate.property</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first property
+            </p>
+        </field>
+    </record>
+        <!-- Property Form View -->
+    <record id="view_property_form" model="ir.ui.view">
+        <field name="name">real_estate.property.form</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <form string="Property">
+                <header>
+                    <button name="mark_as_available" string="Mark as Available" type="object" invisible="available" class="oe_highlight"/>
+                    <button name="mark_as_unavailable" string="Mark as Unavailable" type="object" invisible="not available" class="oe_highlight"/>
+                    <button name="get_available_properties" string="Show Available Properties" type="object" class="oe_highlight"/>
+                </header>
+                <sheet>
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_leases" type="object" class="oe_stat_button" icon="fa-key" invisible="leases_count == 0">
+                        <field name="leases_count" widget="statinfo" string="Leases"/>
+                    </button>
+                </div>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Property Name"/>
+                        </h1>
+                    </div>
+                    <group string="Property Details">
+                        <group>
+                            <field name="available"/>
+                            <field name="property_type" required="1"/>
+                        </group>
+                        <group>
+                            <field name="price" groups="real_estate.group_property_manager"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="bedrooms"/>
+                            <field name="agent_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Leases">
+                            <field name="lease_ids" readonly="1">
+                                <tree create="false" delete="false" editable="false">
+                                    <field name="name"/>
+                                    <field name="tenant_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                </tree>
+                            </field>                                
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+<!-- Property Search View -->
+<record id="view_property_search" model="ir.ui.view">
+    <field name="name">real_estate.property.search</field>
+    <field name="model">real_estate.property</field>
+    <field name="arch" type="xml">
+        <search string="Search Properties">
+            <field name="name"/>
+
+            <separator/>
+            <filter string="Available" name="available"
+                    domain="[('available', '=', True)]"/>
+            <filter string="Not Available" name="not_available"
+                    domain="[('available', '=', False)]"/>
+
+            <separator/>
+            <filter string="Apartment" name="apartment"
+                    domain="[('property_type', '=', 'apartment')]"/>
+            <filter string="House" name="house"
+                    domain="[('property_type', '=', 'house')]"/>
+            <filter string="Villa" name="villa"
+                    domain="[('property_type', '=', 'villa')]"/>
+
+            <separator/>
+            <group expand="0" string="Group By">
+                <filter string="Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
+                <filter string="Availability" name="group_by_availability" context="{'group_by': 'available'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+
+    <!-- Property Kanban View -->
+    <record id="view_property_kanban" model="ir.ui.view">
+        <field name="name">real_estate.property.kanban</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="property_type"/>
+                <field name="price"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="mt-1">
+                                    <field name="property_type"/>
+                                </div>
+                                <div class="text-muted mt-1">
+                                    Price: <field name="price"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
+
+
+
+
+</odoo>

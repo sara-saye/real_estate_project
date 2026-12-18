@@ -1,0 +1,147 @@
+<odoo>
+    <!-- Tenant Tree View -->
+    <record id="view_id_tenant_tree" model="ir.ui.view">
+        <field name="name">tenant.tree</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="arch" type="xml">
+            <tree string="Tenant">
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="city"/>
+                <field name="date_joined"/>
+                <field name="date_of_birth"/>
+                <field name="active"/>
+                <field name="paid_amount"/>           
+                <field name="user_id"/>              
+                </tree>
+        </field>
+    </record>
+
+    <!-- Tenant Form View -->
+<record id="view_id_tenant_form" model="ir.ui.view">
+    <field name="name">tenant.form</field>
+    <field name="model">real_estate.tenant</field>
+    <field name="arch" type="xml">
+        <form string="Tenant">
+            <header>
+                <button name="show_name" string="Show name" type="object" class="oe_highlight"/>
+            </header>
+            <sheet>
+                 <div class="oe_button_box" name="button_box">
+                    <button name="action_view_leases" type="object" class="oe_stat_button" icon="fa-key" invisible="leases_count == 0">
+                        <field name="leases_count" widget="statinfo" string="Leases"/>
+                    </button>
+                </div>
+                <group>
+                    <group>
+                        <field name="name"/>
+                        <field name="user_id"/>
+                        <field name="email"/>
+                        <field name="phone"/>
+                        <field name="city"/>
+                    </group>
+                    <group>
+                        <field name="property_type"/>
+                        <field name="date_joined"/>
+                        <field name="date_of_birth"/>
+                        <field name="tenant_age"/>
+                        <field name="active"/>
+                        <field name="paid_amount"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Notes">
+                        <field name="notes"/>
+                    </page>
+
+                    <page string="Leases">
+                            <field name="lease_ids" readonly="1">
+                                <tree create="false" delete="false" editable="false">
+                                    <field name="name"/>
+                                    <field name="tenant_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                </tree>
+                            </field>                                
+                        </page>
+                </notebook>
+            </sheet>
+            <div class="oe_chatter">
+                <field name="message_follower_ids" widget="mail_followers"/>
+                <field name="activity_ids" widget="mail_activity"/>
+                <field name="message_ids" widget="mail_thread"/>
+            </div>
+        </form>
+    </field>
+</record>
+
+    <!-- Tenant Action -->
+    <record id="action_tenant" model="ir.actions.act_window">
+        <field name="name">Tenants</field>
+        <field name="res_model">real_estate.tenant</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first tenant
+            </p>
+        </field>
+    </record>
+   <!-- Tenant Search View -->
+<record id="view_tenant_search" model="ir.ui.view">
+    <field name="name">real_estate.tenant.search</field>
+    <field name="model">real_estate.tenant</field>
+    <field name="arch" type="xml">
+        <search string="Search Tenants">
+            <field name="name"/>
+            <field name="email"/>
+            <field name="phone"/>
+
+            <separator/>
+            <filter string="Active" name="active_tenants"
+                    domain="[('active', '=', True)]"/>
+            <filter string="Inactive" name="inactive_tenants"
+                    domain="[('active', '=', False)]"/>
+
+            <separator/>
+            <group expand="0" string="Group By">
+                <filter string="City" name="group_by_city"
+                        context="{'group_by': 'city'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+    <!-- Tenant Kanban View -->
+    <record id="view_tenant_kanban" model="ir.ui.view">
+        <field name="name">real_estate.tenant.kanban</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="date_joined"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="mt-1">
+                                    <field name="email" widget="email"/>
+                                </div>
+                                <div class="text-muted mt-1">
+                                    Joined: <field name="date_joined"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
+
+</odoo>

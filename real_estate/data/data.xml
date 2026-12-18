@@ -1,0 +1,24 @@
+<odoo>
+        <record id="seq_real_estate_lease" model="ir.sequence">
+            <field name="name">Real Estate Lease</field>
+            <field name="code">real_estate.lease</field>
+            <field name="prefix">LEASE/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>        
+        <record id="seq_real_estate_lease_payment" model="ir.sequence">
+            <field name="name">Real Estate Lease Payment</field>
+            <field name="code">real_estate.lease_payment</field>
+            <field name="prefix">LEASE/PAY/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>        
+        <record id="seq_real_estate_maintenance_request" model="ir.sequence">
+            <field name="name">Real Estate Maintenance Request</field>
+            <field name="code">real_estate.maintenance_request</field>
+            <field name="prefix">MAINTENANCE/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+</odoo>
