@@ -13,7 +13,7 @@
                 <field name="start_date"/>
                 <field name="end_date"/>
                 <field name="monthly_rent"/>
-                <field name="deposit_paid"/>
+                <field name="state"/>
             </tree>
         </field>
     </record>
@@ -38,6 +38,7 @@
             <form string="Lease">
             <header>
             <!-- Buttons to Change between states-->
+            <button name="action_print_lease_summary" string="Print PDF Report" type="object" class="btn-primary"/>
             <button name="mark_as_draft" string="Mark as Draft" type="object"
             invisible="state not in ('active', 'cancelled')" class="oe_highlight"/>
 
@@ -58,6 +59,7 @@
             <button name="get_tenant_name" string="Show Tenant Name" type="object" class="oe_highlight"/>
             <button name="%(real_estate.action_maintenance_request_wizard)d" string="Maintenance Request" type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/>
             <button name="%(real_estate.action_lease_payment_wizard)d" string="Make Payment" type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/>
+            <button name="send_reminder_email" string="Send Reminder" type="object"/>
 
             <field name="state" widget="statusbar"/>
             </header>
@@ -96,6 +98,8 @@
                             <field name="deposit_paid"/>
                             <field name="duration_months"/>
                             <field name="is_active"/>
+                            <field name="next_payment_date" invisible="true"/>
+                            <field name= "last_reminder_sent" invisible="true"/>
                         </group>
                     </group>
                     <notebook>
@@ -182,6 +186,19 @@
                 </templates>
             </kanban>
         </field>
+    </record>
+
+     <record id="ir_cron_auto_expire_leases" model="ir.cron">
+        <field name="name">Real Estate: Auto Expire Leases</field>
+        <field name="model_id" ref="model_real_estate_lease"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_expire_leases()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
     </record>
 
 </odoo>

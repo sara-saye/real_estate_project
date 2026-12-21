@@ -26,6 +26,8 @@
         <form string="Tenant">
             <header>
                 <button name="show_name" string="Show name" type="object" class="oe_highlight"/>
+                <button name="action_print_tenant_summary" string="Print PDF Report" type="object" class="btn-primary"/>
+
             </header>
             <sheet>
                  <div class="oe_button_box" name="button_box">
@@ -40,6 +42,7 @@
                         <field name="email"/>
                         <field name="phone"/>
                         <field name="city"/>
+                        <field name="mobile"/>
                     </group>
                     <group>
                         <field name="property_type"/>
@@ -48,6 +51,7 @@
                         <field name="tenant_age"/>
                         <field name="active"/>
                         <field name="paid_amount"/>
+                        <field name="preferred_payment_method_id"/>
                     </group>
                 </group>
                 <notebook>

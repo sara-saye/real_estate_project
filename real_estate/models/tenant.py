@@ -25,8 +25,14 @@ class Tenant(models.Model):
         ('commercial', 'Commercial'),
     ], string='Property Type', required=True)
 
-    tenant_age = fields.Integer(string='Tenant Age',readonly=True)
+    tenant_age = fields.Integer(string='Tenant Age', compute='_compute_tenant_age', store=True)
     lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')    
+    preferred_payment_method_id = fields.Many2one('payment.methods', string='Payment Methods',required="True")
+    
+    
+    def action_print_tenant_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_tenant_summary').report_action(self)
     
     #New Task   
     leases_count = fields.Integer(string='Lease Count', compute= '_compute_lease_count')
@@ -35,6 +41,13 @@ class Tenant(models.Model):
         compute='_compute_paid_amount'
     )
     user_id = fields.Many2one('res.users', string='Related User', index=True)
+    
+    _sql_constraints = [
+        ('email_unique', 'UNIQUE(email)', 'Email must be unique! This email is already registered.'),
+    ]
+
+
+
     @api.depends('lease_ids.state', 'lease_ids.monthly_rent')
     def _compute_paid_amount(self):
         for record in self:
@@ -61,17 +74,13 @@ class Tenant(models.Model):
                 record.write({'notes': record.name})
 
 
-    def calculate_age(self):
-        for record in self:
-            today = fields.Date.today()
-            age = today.year - record.date_of_birth.year - ((today.month, today.day) < (record.date_of_birth.month, record.date_of_birth.day))
-            record.tenant_age = age
+
 
 
     @api.model
     def create(self, vals):
         """Override create to generate Tenant reference"""
-        vals['tenant_age'] = self.calculate_age()
+        # vals['tenant_age'] = self.calculate_age()
         if not vals.get('email'):
             raise UserError("Email must be provided")
         return super(Tenant, self).create(vals)
@@ -109,3 +118,22 @@ class Tenant(models.Model):
             'domain': [('tenant_id', '=', self.id)],
             'context': {'default_tenant_id': self.id},
         }
+
+    @api.depends('date_of_birth')
+    def _compute_tenant_age(self):
+        for record in self:
+            if record.date_of_birth:
+                today = fields.Date.today()
+                age = today.year - record.date_of_birth.year - ((today.month, today.day) < (record.date_of_birth.month, record.date_of_birth.day))
+                if age < 20:
+                    raise UserError("Tenant must be at least 20 years old.")
+                record.tenant_age = age
+            else:
+                record.tenant_age = 0
+            
+
+    @api.constrains('phone', 'mobile')
+    def _check_phone_mobile(self):
+        for record in self:
+            if record.phone == record.mobile:
+                raise UserError("Phone and mobile numbers must be different.")

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Bulk Assign Wizard View -->
+    <record id="view_lease_bulk_change_status_wizard" model="ir.ui.view">
+        <field name="name">lease.bulk.change.status.wizard.form</field>
+        <field name="model">lease.bulk.change.status.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bulk Change Lease Status">
+                <group>
+                    <field name="lease_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="new_status"/>
+                </group>
+                <footer>
+                    <button name="action_assign" string="Change Status" type="object" class="oe_highlight"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Bulk Assign Action (Action Menu) -->
+    <record id="action_lease_bulk_change_status" model="ir.actions.act_window">
+        <field name="name">Change Status</field>
+        <field name="res_model">lease.bulk.change.status.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_real_estate_lease"/>
+        <field name="binding_view_types">list</field>
+        <field name="context">{'default_lease_ids': active_ids}</field>
+    </record>
+
+</odoo>

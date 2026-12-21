@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+        <record id="action_report_tenant_summary" model="ir.actions.report">
+        <field name="name">Tenant Summary</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">real_estate.report_tenant</field>
+        <field name="report_file">real_estate.report_tenant</field>
+        <field name="binding_model_id" ref="model_real_estate_tenant"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Tenant Summary - %s' % (object.name)</field>
+    </record>
+
+</odoo>

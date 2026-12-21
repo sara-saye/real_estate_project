@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+     <template id="report_tenant">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Tenant Summary: <span t-field="o.name"/></h2>
+                        
+                        <!-- Property Details -->
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Property Type:</strong>
+                                <span t-field="o.property_type"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Email:</strong>
+                                <span t-field="o.email"/>
+                            </div>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <strong>Notes:</strong><br/>
+                                <span t-field="o.notes"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Phone:</strong>
+                                <span t-field="o.phone"/><br/>
+                                <strong>City:</strong>
+                                <span t-field="o.city"/><br/>
+                                <strong>Joined Date:</strong>
+                                <span t-field="o.date_joined"/><br/>
+                                <strong>Preferred Payment Method:</strong>
+                                <span t-field="o.preferred_payment_method_id.name"/>
+                            </div>
+                        </div>
+
+
+                        <!-- Active Lease Info -->
+                        <t t-if="o.lease_ids">
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h4>Current Lease</h4>
+                                    <t t-set="active_lease" t-value="o.lease_ids.filtered(lambda l: l.state == 'active')[:1]"/>
+                                    <t t-if="active_lease">
+                                        <table class="table table-sm">
+                                            <tr>
+                                                <td><strong>Property:</strong></td>
+                                                <td><span t-field="active_lease.property_id.name"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Monthly Rent:</strong></td>
+                                                <td>
+                                                    <span t-field="active_lease.monthly_rent" 
+                                                          t-options="{'widget': 'monetary', 'display_currency': active_lease.currency_id or active_lease.env.company.currency_id}"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Start Date:</strong></td>
+                                                <td><span t-field="active_lease.start_date"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>End Date:</strong></td>
+                                                <td><span t-field="active_lease.end_date"/></td>
+                                            </tr>
+                                        </table>
+                                    </t>
+                                    <t t-else="">
+                                        <p class="text-muted">No active lease</p>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+
+
+
+                        <!-- Footer Note -->
+                        <div class="row mt-5">
+                            <div class="col-12">
+                                <p class="text-muted">
+                                    <small>
+                                        Generated on <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    
+</odoo>

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import models, fields, api
 from odoo.exceptions import UserError
 
@@ -31,7 +33,10 @@ class Property(models.Model):
         string="Monthly Revenue",
         compute='_compute_monthly_revenue'
     )
-
+    currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
+    def action_print_property_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_property_summary').report_action(self)
     @api.depends('lease_ids.state', 'lease_ids.monthly_rent')
     def _compute_monthly_revenue(self):
         for record in self:
@@ -81,3 +86,31 @@ class Property(models.Model):
                 'domain': [('property_id', '=', self.id)],
                 'context': {'default_property_id': self.id},
             }
+
+    def _cron_update_property_price(self):
+        properties = self.search([])
+        for property in properties:
+            property.write({'price' : property.price * 1.1 }) 
+
+
+    @api.constrains('price')
+    def _check_price(self):
+        for record in self:
+            if record.price <= 0:
+                raise UserError("Price cannot be zero or negative.")
+
+    @api.constrains('bedrooms')
+    def _check_bedrooms(self):
+        for record in self:
+            if record.bedrooms < 5:
+                raise UserError("Number of bedrooms cannot be less than 5.")
+
+
+    @api.constrains('available_from')
+    def _check_available_from(self):
+        for record in self:
+            if record.available_from and record.available_from < fields.Date.today():
+                raise UserError("Available From date cannot be in the past.")
+
+
+    

@@ -1,5 +1,6 @@
 from odoo import api, models, fields        
 from odoo.exceptions import UserError
+from odoo.exceptions import ValidationError
 
 
 class Lease(models.Model):
@@ -24,7 +25,7 @@ class Lease(models.Model):
         index=True,
         tracking=True
     )
-    start_date = fields.Date(string='Start Date',readonly=True)
+    start_date = fields.Date(string='Start Date',required=True)
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
@@ -45,6 +46,47 @@ class Lease(models.Model):
     payment_ids = fields.One2many('lease.payment', 'lease_id', string='Payments', readonly=True)
 
     total_payments = fields.Float(string='Total Payments', compute= '_compute_total_payments')
+    next_payment_date = fields.Date(string='Next Reminder Sent')
+    last_reminder_sent = fields.Date(string='Last Reminder Sent', readonly=True)
+    currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
+    total_maintenance_amount= fields.Float(string='Total Maintenance Amount', compute='_compute_total_maintenance_amount')
+    maintenance_ids = fields.One2many('maintenance.request', 'lease_id', string='Maintenance Requests')    
+    
+    
+    def action_print_lease_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_lease_summary').report_action(self)
+
+    @api.depends('maintenance_ids.total_cost')
+    def _compute_total_maintenance_amount(self):
+        for record in self:
+            total = sum(maintenance.total_cost for maintenance in record.maintenance_ids)
+            record.total_maintenance_amount = total
+
+    def _cron_auto_expire_leases(self):
+        """Scheduled action - expire leases whose end date has passed"""
+        today = fields.Date.today()
+        expired_leases = self.search([
+            ('end_date', '<', today),
+        ])
+        for lease in expired_leases:
+            lease.write({'state': 'expired'})
+
+    def send_reminder_email(self):
+        template_xml_id = 'real_estate.email_template_payment_upcoming'
+        if not template_xml_id:
+            return
+            
+        template = self.env.ref(template_xml_id, raise_if_not_found=False)
+        if not template:
+            return
+
+        for lease in self:
+            if not lease.tenant_id.email:
+                lease.message_post(body="Could not send reminder: Tenant has no email.")
+                continue
+            template.send_mail(lease.id, force_send=True)
+            lease.last_reminder_sent = fields.Date.today()
 
     @api.depends('state','start_date', 'end_date')
     def _compute_is_active(self):
@@ -148,3 +190,12 @@ class Lease(models.Model):
         for record in self:
             total = sum(payment.amount for payment in record.payment_ids)
             record.total_payments = total
+
+
+    @api.constrains('start_date', 'end_date')
+    def _check_dates(self):
+        """Ensure end date is after start date"""
+        for record in self:
+            if record.start_date and record.end_date:
+                if record.end_date <= record.start_date:
+                    raise ValidationError("End date must be after start date")

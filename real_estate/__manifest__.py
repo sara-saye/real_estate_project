@@ -18,17 +18,28 @@ Long description of module's purpose
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'crm', 'mail', 'website', 'portal'],
+    'depends': ['base', 'crm', 'mail', 'website', 'portal','base_automation'],
 
     # always loaded
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
         'data/data.xml',
+        'data/email_templete_data.xml',
+        'data/lease_automation.xml',
+        'data/maintenance_automation.xml',
         'views/views.xml',
         'views/templates.xml',
         'wizard/mentenance_wizard.xml',
         'wizard/payment_wizard.xml',
+        'wizard/bulk_assign_wizard.xml',
+        'wizard/bulk_status_wizard.xml',
+        'report/property_report_templete.xml',
+        'report/property_report_action.xml',
+        'report/tenant_report_action.xml',
+        'report/tenant_report_templete.xml',
+        'report/lease_report_action.xml',
+        'report/lease_report_templete.xml',
         'views/property_views.xml',
         'views/portal_templates.xml',
         'views/payment_portal_templates.xml',
@@ -49,5 +60,8 @@ Long description of module's purpose
     'demo': [
         'demo/demo.xml',
     ],
+    'external_dependencies': {
+        'python': ['xlsxwriter'],  # or 'openpyxl'
+    }, 
 }
 

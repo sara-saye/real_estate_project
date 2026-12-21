@@ -46,6 +46,7 @@
                 <field name="completion_date"/>
                 <field name="preferred_date"/>
                 <field name="tenant_phone"/>
+                <field name="is_email_sent" invisible="true"/>
                 </group>
                 
                     </group>
@@ -70,6 +71,32 @@
         <field name="name">Maintance</field>
         <field name="res_model">maintenance.request</field>
         <field name="view_mode">tree,form</field>
+    </record>
+    
+    <record id="ir_cron_update_request_state" model="ir.cron">
+        <field name="name">Real Estate: Update Maintenance Requests</field>
+        <field name="model_id" ref="model_maintenance_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_update_request_state()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_send_maintenance_requests_email" model="ir.cron">
+        <field name="name">Real Estate: Send Maintenance Requests Email</field>
+        <field name="model_id" ref="model_maintenance_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_maintenance_requests_email()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
     </record>
 
 </odoo>

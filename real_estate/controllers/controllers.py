@@ -246,7 +246,6 @@ class RealEstatePortal(CustomerPortal):
             ('assigned_to', '=', request.env.user.id)
         ], order='id desc')
         values.update({
-            'maintenance_requests': maintenance_requests,
-            'page_name': 'maintenance',
+            'maintenance_requests': maintenance_requests
         })
         return request.render('real_estate.portal_my_maintenance_requests', values)
